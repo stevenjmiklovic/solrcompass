@@ -316,6 +316,21 @@ Changing providers requires a full reindex of artifact, document, memory, and co
 
 For a remote SolrCloud deployment, change the URL and collection variables, ensure the `souk-compass` configset is installed, and preserve the 1024-dimension schema.
 
+## Available Steering Files
+
+This power includes workflow guides for common operations. Load the appropriate steering file before executing complex workflows:
+
+- **bedrock-embedding** — Configuration and migration guide for Amazon Bedrock Titan embedding provider. Load when the user wants to switch from local to Bedrock embeddings.
+- **semantic-search-workflow** — Guided workflow for meaning-based search across scopes and modes. Load when the user wants to search for code, documents, or artifacts.
+- **codebase-onboarding** — Step-by-step repository indexing with validation queries. Load when the user asks to index a new codebase.
+- **memory-management** — Best practices for storing, recalling, and maintaining memory notes. Load when working with cross-session memory.
+- **troubleshooting** — Common failure modes, diagnostic commands, and recovery procedures. Load when Compass tools return errors or unexpected results.
+
+## Available Skills
+
+- **codebase-indexer** — Full pipeline for repository analysis, strategy selection, indexing, and validation.
+- **memory-curator** — Organizing, auditing, deduplicating, and bootstrapping memory notes.
+
 ## MCP Launch
 
 Kiro launches the exact npm package through the generated MCP configuration:
