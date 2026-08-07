@@ -5,3 +5,9 @@
 .vscode/
 *.swp
 *.swo
+
+# Built artifacts (assembled during CI release)
+bridge/
+solr/
+docker-compose.yml
+node_modules/

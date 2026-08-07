@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 jobs:
   release:
@@ -51,10 +52,63 @@ jobs:
 
       - name: Create GitHub Release
         if: steps.check_tag.outputs.exists == 'false'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: v${{ steps.version.outputs.version }}
           body_path: release-notes.md
           draft: false
           prerelease: ${{ contains(steps.version.outputs.version, '-') }}
+
+      - name: Checkout context-bazaar source
+        if: steps.check_tag.outputs.exists == 'false'
+        uses: actions/checkout@v4
+        with:
+          repository: jhu-sheridan-libraries/context-bazaar
+          path: context-bazaar
+
+      - name: Setup Bun
+        if: steps.check_tag.outputs.exists == 'false'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build MCP server bridge
+        if: steps.check_tag.outputs.exists == 'false'
+        run: |
+          cd context-bazaar/kanon/mcp-servers/souk-compass
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Assemble package artifacts
+        if: steps.check_tag.outputs.exists == 'false'
+        run: |
+          SOURCE="context-bazaar/kanon/mcp-servers/souk-compass"
+
+          # Copy built bridge
+          mkdir -p bridge
+          cp "$SOURCE/bridge/mcp-server.mjs" bridge/
+
+          # Copy Docker Compose and Solr configset
+          cp "$SOURCE/docker-compose.yml" .
+          cp -r "$SOURCE/solr" .
+
+      - name: Sync package.json version
+        if: steps.check_tag.outputs.exists == 'false'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          jq --arg v "$VERSION" '.version = $v' package.json > package.json.tmp
+          mv package.json.tmp package.json
+
+      - name: Setup Node.js for npm publish
+        if: steps.check_tag.outputs.exists == 'false'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+
+      - name: Publish to GitHub Packages
+        if: steps.check_tag.outputs.exists == 'false'
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

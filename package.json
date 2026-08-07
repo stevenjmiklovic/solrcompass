@@ -1,0 +1,45 @@
+{
+  "name": "@stevenjmiklovic/solrcompass",
+  "version": "0.1.2",
+  "description": "Bun-powered Solr semantic search, codebase retrieval, and memory MCP server",
+  "type": "module",
+  "bin": {
+    "solrcompass": "./bridge/mcp-server.mjs"
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "POWER.md",
+    "mcp.json",
+    "bridge/mcp-server.mjs",
+    "docker-compose.yml",
+    "solr/configset/**",
+    "solr/schema.xml",
+    "solr/README.md"
+  ],
+  "engines": {
+    "bun": ">=1.3.14"
+  },
+  "keywords": [
+    "mcp",
+    "solr",
+    "semantic-search",
+    "vector-search",
+    "codebase-search",
+    "bun",
+    "kiro-power"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stevenjmiklovic/solrcompass.git"
+  },
+  "homepage": "https://github.com/stevenjmiklovic/solrcompass",
+  "bugs": {
+    "url": "https://github.com/stevenjmiklovic/solrcompass/issues"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  }
+}
