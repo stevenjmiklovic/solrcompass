@@ -93,7 +93,7 @@ See the full [POWER.md](POWER.md) for complete workflow documentation, tool refe
 ```
 solrcompass/
 ├── POWER.md       # Power definition (installed by Kiro)
-├── .mcp.json      # MCP server launch configuration
+├── mcp.json       # MCP server launch configuration
 ├── LICENSE        # Apache-2.0
 └── README.md
 ```
