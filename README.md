@@ -1,4 +1,4 @@
-# Solr Compass
+# Solr Compass Power for Kiro
 
 Solr-backed semantic search, codebase retrieval, and cross-session memory for [Kiro](https://kiro.dev) through a guided MCP workflow.
 
