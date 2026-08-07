@@ -1,13 +1,11 @@
+---
+description: Best practices for storing, recalling, and maintaining durable cross-session memory notes
+alwaysApply: false
+---
+
 # Memory Management
 
-This steering file covers best practices for storing, recalling, and maintaining durable cross-session memory notes with Solr Compass.
-
-## When to Apply
-
-Use this workflow when:
-- The user wants to persist project conventions, decisions, or context across sessions
-- Recalling previously stored knowledge at the start of a new task
-- Organizing or pruning accumulated memory notes
+Best practices for cross-session memory notes with Solr Compass.
 
 ## Core Concepts
 
@@ -55,6 +53,7 @@ Use consistent categories to organize notes:
 - Add **domain tags** (e.g., `auth`, `database`, `api`)
 - Add **scope tags** (e.g., `frontend`, `backend`, `infra`)
 - Keep tags lowercase and hyphenated
+- Maximum 5 tags per note
 
 ### What NOT to Store
 
@@ -100,24 +99,12 @@ compass_recall_memory {
 
 ## Maintaining Memory
 
-### Reviewing Stored Notes
-
-Periodically check what's stored to avoid stale or contradictory notes:
-
-```text
-compass_recall_memory {
-  "query": "all conventions for this project",
-  "tags": ["my-project"],
-  "topK": 20
-}
-```
-
 ### Updating Notes
 
 To update a convention or decision:
 1. Store the new version with the same tags and category
-2. The new note will rank higher in future recalls due to relevance
-3. For critical corrections, note in the new entry that it supersedes the old one
+2. Prefix with `[Updated <date>]` and include "supersedes" language
+3. The new note will rank higher in future recalls due to relevance
 
 ### Pruning Strategy
 

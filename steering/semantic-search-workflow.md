@@ -1,6 +1,11 @@
+---
+description: Guided workflow for semantic search across artifacts, documents, and codebases using Solr Compass
+alwaysApply: false
+---
+
 # Semantic Search Workflow
 
-This steering file guides the agent through the complete semantic search workflow using Solr Compass.
+Guided workflow for meaning-based search using Solr Compass.
 
 ## When to Apply
 

@@ -1,6 +1,11 @@
+---
+description: Step-by-step workflow for indexing a new repository and validating search results
+alwaysApply: false
+---
+
 # Codebase Onboarding
 
-This steering file guides the agent through indexing a new repository and validating the results for effective semantic code search.
+Step-by-step guide for indexing a repository and validating the results.
 
 ## When to Apply
 
@@ -85,10 +90,9 @@ compass_index_folder {
 
 ### 5. Validate the Index
 
-After indexing completes, verify with a few representative queries:
+After indexing completes, verify with representative queries:
 
 **Test 1 — Known location:**
-Search for something you know exists and verify the correct file is returned:
 ```text
 compass_search_codebase {
   "query": "main entry point or application bootstrap",
@@ -99,7 +103,6 @@ compass_search_codebase {
 ```
 
 **Test 2 — Conceptual search:**
-Search for a concept rather than exact code:
 ```text
 compass_search_codebase {
   "query": "error handling and exception management",
@@ -110,7 +113,6 @@ compass_search_codebase {
 ```
 
 **Test 3 — Keyword precision:**
-Search for a specific identifier:
 ```text
 compass_search_codebase {
   "query": "handleRequest",
@@ -126,7 +128,7 @@ After successful indexing, store a memory note for future sessions:
 
 ```text
 compass_remember {
-  "note": "Repository /path/to/repo is indexed in Solr Compass. Primary language: TypeScript. Framework: Express. Monorepo: no. Last indexed: 2026-08-07.",
+  "note": "Repository /path/to/repo is indexed in Solr Compass. Primary language: TypeScript. Framework: Express. Last indexed: 2026-08-07.",
   "category": "context",
   "tags": ["repo-name", "indexed"]
 }
@@ -164,7 +166,7 @@ The local embedding provider has a 512-token input ceiling. Chunks exceeding thi
 
 ## Isolated Collections
 
-For hard separation between projects (e.g., different clients or security boundaries):
+For hard separation between projects:
 
 ```text
 compass_setup { "action": "create_collection", "name": "codebase-project-alpha" }
@@ -175,15 +177,6 @@ compass_index_folder {
 }
 ```
 
-Search with:
-```text
-compass_search_codebase {
-  "query": "...",
-  "collection": "codebase-project-alpha",
-  "topK": 10
-}
-```
-
 ## Troubleshooting Indexing
 
 | Symptom | Cause | Fix |
@@ -191,4 +184,4 @@ compass_search_codebase {
 | Indexing times out | Repository too large for single pass | Index subdirectories separately |
 | Missing files in results | File excluded by default patterns | Use explicit `include` pattern |
 | Low relevance scores | Chunks too large for local embedder | Ensure `chunked: true`, reduce `maxFileSize` |
-| `providerMismatch` warning | Switched embedding providers | Full reindex required: `compass_reindex_folder { "path": "...", "force": true }` |
+| `providerMismatch` warning | Switched embedding providers | Full reindex: `compass_reindex_folder { "path": "...", "force": true }` |
