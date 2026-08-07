@@ -1,18 +1,18 @@
 ---
-description: Configuration guide for Amazon Bedrock Titan embedding provider — setup, migration, and troubleshooting
+description: Configuration guide for Amazon Bedrock Titan embedding provider using a Bedrock API key
 alwaysApply: false
 ---
 
 # Bedrock Embedding Setup
 
-Configuration guide for using Amazon Bedrock Titan as the embedding provider instead of the default local model.
+Configuration guide for using Amazon Bedrock Titan as the embedding provider instead of the default local model. This setup requires a Bedrock API key (bearer token) for authentication.
 
 ## Overview
 
 | Provider | Model | Dimensions | Max Input | Requirements |
 |---|---|---|---|---|
 | `local` (default) | Xenova/all-MiniLM-L6-v2 | 384 padded to 1024 | 512 tokens | None (CPU) |
-| `bedrock-titan` | amazon.titan-embed-text-v2:0 | 1024 native | 8,192 tokens | AWS credentials + Bedrock access |
+| `bedrock-titan` | amazon.titan-embed-text-v2:0 | 1024 native | 8,192 tokens | Bedrock API key |
 
 **Bedrock Titan advantages:**
 - Native 1024-dimensional vectors (no padding — better semantic fidelity)
@@ -20,11 +20,21 @@ Configuration guide for using Amazon Bedrock Titan as the embedding provider ins
 - Faster embedding for large batches (cloud GPU vs local CPU)
 - Better multilingual support
 
+## Prerequisites
+
+You need a **Bedrock API key** generated from the Amazon Bedrock console. Bedrock API keys authenticate requests using a bearer token and are scoped specifically to Bedrock and Bedrock Runtime actions.
+
+There are two types of Bedrock API keys:
+- **Short-term** — Lasts up to 12 hours; inherits permissions from the IAM principal that generated it
+- **Long-term** — Persistent; scoped to specific models and actions via IAM policy
+
+Generate your API key from the **Amazon Bedrock console** under API keys management. Ensure the key has permission to invoke `amazon.titan-embed-text-v2:0`.
+
 ## Configuration
 
-### Step 1: Set the Embedding Provider
+### Step 1: Set the Embedding Provider and API Key
 
-Update the MCP server environment in your power configuration to select `bedrock-titan`:
+Update the MCP server environment in your power configuration:
 
 ```json
 {
@@ -43,52 +53,66 @@ Update the MCP server environment in your power configuration to select `bedrock
         "SOUK_COMPASS_CACHE_DB": "~/.souk-compass/embed-cache.db",
         "SOUK_COMPASS_EMBED_CACHE_SIZE": "1000",
         "SOUK_COMPASS_EF_SEARCH_SCALE": "1.0",
-        "AWS_REGION": "us-east-1"
+        "AWS_REGION": "us-east-1",
+        "AWS_BEARER_TOKEN_BEDROCK": "${BEDROCK_API_KEY}"
       }
     }
   }
 }
 ```
 
-> **Security:** Do NOT place `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, or `AWS_SESSION_TOKEN` directly in mcp.json or any committed file. Use external credential resolution as described below.
+> **Security:** The `AWS_BEARER_TOKEN_BEDROCK` value above uses a shell variable reference. Set the actual API key in your environment (e.g., `export BEDROCK_API_KEY=<your-key>`), NOT directly in mcp.json or any committed file.
 
-### Step 2: AWS Credentials
+### Step 2: Set Your API Key in the Environment
 
-Solr Compass uses the standard AWS SDK credential chain. **Never hardcode credentials in configuration files.** Use one of these secure methods:
+Export the Bedrock API key in your shell before launching Kiro:
 
-1. **AWS credentials file** (`~/.aws/credentials`) — recommended for local development:
-   - Configure a named profile with `aws configure --profile <name>`
-   - Set `AWS_PROFILE` in the env block to select that profile
-   - Credentials stay outside the project and are never committed
+```bash
+export BEDROCK_API_KEY="brk_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+```
 
-2. **Environment variables** (set in your shell, not in mcp.json):
-   - Export `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and optionally `AWS_SESSION_TOKEN` in your terminal session
-   - These are inherited by child processes automatically
-   - `AWS_REGION` is required and safe to include in mcp.json (not a secret)
+Or add it to your shell profile (`~/.bashrc`, `~/.zshrc`) for persistence across sessions:
 
-3. **IAM instance role** (EC2/ECS with attached role):
-   - No explicit credentials needed; just set `AWS_REGION`
-   - The SDK resolves credentials from instance metadata automatically
+```bash
+echo 'export BEDROCK_API_KEY="brk_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"' >> ~/.zshrc
+```
 
-4. **SSO / Identity Center**:
-   - Run `aws sso login --profile <name>` to authenticate
-   - Set `AWS_PROFILE` in the env block
+The MCP server inherits environment variables from the parent process. The key is never stored in project files.
 
-### Step 3: Verify Bedrock Model Access
+### Alternative: SSO / Identity Center
 
-The model `amazon.titan-embed-text-v2:0` must be enabled in your AWS account. Required IAM permission:
+If your organization uses AWS IAM Identity Center (SSO), you can authenticate via SSO instead of a Bedrock API key:
+
+1. Log in to your SSO profile:
+   ```bash
+   aws sso login --profile <your-profile-name>
+   ```
+2. Add `AWS_PROFILE` to the env block in your mcp.json:
+   ```json
+   "AWS_PROFILE": "<your-profile-name>"
+   ```
+3. Ensure the SSO role has `bedrock:InvokeModel` permission for `amazon.titan-embed-text-v2:0`
+
+SSO sessions are temporary and must be refreshed periodically with `aws sso login`.
+
+### Step 3: Verify Model Access
+
+The Bedrock API key must have permission to invoke embedding models. The required IAM permission on the principal that generated the key:
 
 ```json
 {
   "Effect": "Allow",
-  "Action": "bedrock:InvokeModel",
+  "Action": [
+    "bedrock:InvokeModel",
+    "bedrock:CallWithBearerToken"
+  ],
   "Resource": "arn:aws:bedrock:*::foundation-model/amazon.titan-embed-text-v2:0"
 }
 ```
 
 ### Step 4: Reconnect the MCP Server
 
-After changing environment variables:
+After setting the environment and updating configuration:
 1. Save the updated configuration
 2. Reconnect the MCP server from Kiro's MCP Server view
 3. Verify:
@@ -150,11 +174,11 @@ Choose an AWS region where Bedrock is available with `amazon.titan-embed-text-v2
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| "AccessDeniedException" | Missing Bedrock permissions | Add `bedrock:InvokeModel` to IAM policy |
-| "UnrecognizedClientException" | Invalid credentials | Verify `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` |
-| "ModelNotFound" | Model not enabled in region | Enable Titan Embed v2 in Bedrock console |
+| "AccessDeniedException" | API key lacks Bedrock permissions | Ensure key was generated with `bedrock:InvokeModel` permission |
+| "UnrecognizedClientException" | Invalid or expired API key | Generate a new Bedrock API key from the console |
+| "ModelNotFound" | Model not enabled in region | Enable Titan Embed v2 in Bedrock console for your region |
 | "ThrottlingException" | Rate limit exceeded | Automatic retry; reduce concurrent indexing if persistent |
-| "ExpiredTokenException" | Session token expired | Refresh credentials and reconnect MCP server |
+| "ExpiredTokenException" | Short-term API key or SSO session expired | Generate a new key or run `aws sso login` again |
 | Provider mismatch | Old vectors in collection | Force reindex all collections |
 
 ## Switching Back to Local
