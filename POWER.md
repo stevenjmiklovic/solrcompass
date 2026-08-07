@@ -329,6 +329,7 @@ This power includes workflow guides for common operations. Load the appropriate 
 ## Available Skills
 
 - **search-strategist** — Decompose questions into multi-pass search strategies, optimize queries, chain results across collections, and synthesize findings.
+- **content-resolver** — Expand search results to full content, manage context budgets, reconcile conflicting sources, track provenance, collect relevance feedback, and optionally export citations to Zotero.
 - **codebase-indexer** — Full pipeline for repository analysis, strategy selection, indexing, and validation.
 - **memory-curator** — Organizing, auditing, deduplicating, and bootstrapping memory notes.
 - **workspace-profiler** — Scan project config files, build a technology profile, match against artifacts, and identify knowledge gaps.
