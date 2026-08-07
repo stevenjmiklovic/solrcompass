@@ -15,7 +15,7 @@ Solr Compass is a standalone MCP server that adds Apache Solr-backed semantic re
 
 Use this power when a task needs meaning-based artifact discovery, semantic code search, workspace-aware recommendations, or durable memory notes. Solr Compass is independent of the context-bazaar catalog bridge: use Compass to discover relevant artifacts, then use `artifact_content` from the catalog bridge when full canonical content is needed.
 
-The default embedding provider is local and requires no cloud credentials. An optional Amazon Titan provider is available for users with AWS credentials and Bedrock model access.
+The default embedding provider is local and requires no cloud credentials. An optional Amazon Titan provider is available for users with a Bedrock API key.
 
 ## Activation Bootstrap
 
@@ -293,7 +293,7 @@ Set `persist: true` only after confirming the selected file content contains no 
 
 ### Amazon Titan
 
-Set `SOUK_COMPASS_EMBED_PROVIDER=bedrock-titan` to use `amazon.titan-embed-text-v2:0`. This requires AWS credentials, `AWS_REGION`, and Bedrock model access. Titan produces native 1024-dimensional vectors and supports longer input.
+Set `SOUK_COMPASS_EMBED_PROVIDER=bedrock-titan` to use `amazon.titan-embed-text-v2:0`. This requires a Bedrock API key, `AWS_REGION`, and model access enabled in the Bedrock console. Titan produces native 1024-dimensional vectors and supports longer input. See `steering/bedrock-embedding.md` for full setup instructions.
 
 Changing providers requires a full reindex of artifact, document, memory, and codebase collections. Run `compass_status` afterward and confirm there is no `providerMismatch` and no untagged content.
 
@@ -328,8 +328,12 @@ This power includes workflow guides for common operations. Load the appropriate 
 
 ## Available Skills
 
+- **search-strategist** — Decompose questions into multi-pass search strategies, optimize queries, chain results across collections, and synthesize findings.
+- **content-resolver** — Expand search results to full content, manage context budgets, reconcile conflicting sources, track provenance, collect relevance feedback, and optionally export citations to Zotero.
 - **codebase-indexer** — Full pipeline for repository analysis, strategy selection, indexing, and validation.
 - **memory-curator** — Organizing, auditing, deduplicating, and bootstrapping memory notes.
+- **workspace-profiler** — Scan project config files, build a technology profile, match against artifacts, and identify knowledge gaps.
+- **collection-admin** — Health monitoring, collection lifecycle, provider migration, freshness tracking, and remote SolrCloud configuration.
 
 ## MCP Launch
 
