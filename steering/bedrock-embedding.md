@@ -22,9 +22,9 @@ Configuration guide for using Amazon Bedrock Titan as the embedding provider ins
 
 ## Configuration
 
-### Step 1: Set Environment Variables
+### Step 1: Set the Embedding Provider
 
-Update the MCP server environment in your power configuration:
+Update the MCP server environment in your power configuration to select `bedrock-titan`:
 
 ```json
 {
@@ -43,31 +43,36 @@ Update the MCP server environment in your power configuration:
         "SOUK_COMPASS_CACHE_DB": "~/.souk-compass/embed-cache.db",
         "SOUK_COMPASS_EMBED_CACHE_SIZE": "1000",
         "SOUK_COMPASS_EF_SEARCH_SCALE": "1.0",
-        "AWS_REGION": "us-east-1",
-        "AWS_ACCESS_KEY_ID": "<your-access-key>",
-        "AWS_SECRET_ACCESS_KEY": "<your-secret-key>"
+        "AWS_REGION": "us-east-1"
       }
     }
   }
 }
 ```
 
+> **Security:** Do NOT place `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, or `AWS_SESSION_TOKEN` directly in mcp.json or any committed file. Use external credential resolution as described below.
+
 ### Step 2: AWS Credentials
 
-Solr Compass uses standard AWS SDK credential resolution. Provide credentials via any of these methods (in priority order):
+Solr Compass uses the standard AWS SDK credential chain. **Never hardcode credentials in configuration files.** Use one of these secure methods:
 
-1. **Environment variables** (shown above):
-   - `AWS_ACCESS_KEY_ID`
-   - `AWS_SECRET_ACCESS_KEY`
-   - `AWS_SESSION_TOKEN` (if using temporary credentials / SSO)
-   - `AWS_REGION` (required — must match where Bedrock is enabled)
+1. **AWS credentials file** (`~/.aws/credentials`) — recommended for local development:
+   - Configure a named profile with `aws configure --profile <name>`
+   - Set `AWS_PROFILE` in the env block to select that profile
+   - Credentials stay outside the project and are never committed
 
-2. **AWS credentials file** (`~/.aws/credentials`):
-   - Set `AWS_PROFILE` in the env block if using a named profile
-   - Ensure the profile has Bedrock permissions
+2. **Environment variables** (set in your shell, not in mcp.json):
+   - Export `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and optionally `AWS_SESSION_TOKEN` in your terminal session
+   - These are inherited by child processes automatically
+   - `AWS_REGION` is required and safe to include in mcp.json (not a secret)
 
 3. **IAM instance role** (EC2/ECS with attached role):
    - No explicit credentials needed; just set `AWS_REGION`
+   - The SDK resolves credentials from instance metadata automatically
+
+4. **SSO / Identity Center**:
+   - Run `aws sso login --profile <name>` to authenticate
+   - Set `AWS_PROFILE` in the env block
 
 ### Step 3: Verify Bedrock Model Access
 
