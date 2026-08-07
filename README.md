@@ -26,7 +26,9 @@
 - User document storage and retrieval
 - Durable cross-session memory notes
 - Workspace profiling against knowledge artifacts
-- Local embedding by default (no cloud credentials required) or optional Amazon Titan provider
+- Local embedding by default (no cloud credentials required) or optional Amazon Bedrock Titan provider
+- Context-aware content resolution with relevance feedback loops
+- Optional Zotero integration for formal citation export
 
 ## Installation
 
@@ -105,17 +107,72 @@ compass_recall_memory {
 
 See the full [POWER.md](POWER.md) for complete workflow documentation, tool reference, configuration variables, and troubleshooting.
 
+## Skills
+
+Solr Compass ships with six specialized skills that cover the complete library-retrieval workflow:
+
+| Skill | Purpose |
+|---|---|
+| [search-strategist](skills/search-strategist/SKILL.md) | Multi-pass search strategies, query optimization, mode selection, and answer synthesis |
+| [content-resolver](skills/content-resolver/SKILL.md) | Expand results to full content, context budgeting, source reconciliation, provenance tracking, and optional Zotero citation export |
+| [codebase-indexer](skills/codebase-indexer/SKILL.md) | Repository analysis, chunking strategy selection, indexing, and validation |
+| [memory-curator](skills/memory-curator/SKILL.md) | Organize, audit, deduplicate, and bootstrap cross-session memory notes |
+| [workspace-profiler](skills/workspace-profiler/SKILL.md) | Technology stack profiling, artifact matching, and knowledge gap analysis |
+| [collection-admin](skills/collection-admin/SKILL.md) | Health monitoring, collection lifecycle, provider migration, and remote SolrCloud configuration |
+
+```
+Acquire → Catalog → Store → Discover → Retrieve & Apply → Maintain
+(indexer)  (profiler) (admin) (strategist)  (resolver)     (curator + admin)
+```
+
+## Steering Files
+
+Step-by-step workflow guides loaded on demand:
+
+| File | Purpose |
+|---|---|
+| [semantic-search-workflow](steering/semantic-search-workflow.md) | Guided search across scopes and modes |
+| [codebase-onboarding](steering/codebase-onboarding.md) | Step-by-step repository indexing with validation |
+| [memory-management](steering/memory-management.md) | Cross-session memory best practices |
+| [bedrock-embedding](steering/bedrock-embedding.md) | Amazon Bedrock Titan configuration and migration |
+| [troubleshooting](steering/troubleshooting.md) | Common failures, diagnostics, and recovery |
+
+## Embedding Providers
+
+| Provider | Model | Dimensions | Max Input | Requirements |
+|---|---|---|---|---|
+| `local` (default) | Xenova/all-MiniLM-L6-v2 | 384 padded to 1024 | 512 tokens | None (runs on CPU) |
+| `bedrock-titan` | amazon.titan-embed-text-v2:0 | 1024 native | 8,192 tokens | Bedrock API key |
+
+See [steering/bedrock-embedding.md](steering/bedrock-embedding.md) for full Bedrock setup and migration instructions.
+
 ## Repository Layout
 
 ```
 solrcompass/
-├── POWER.md       # Power definition (installed by Kiro)
-├── mcp.json       # MCP server launch configuration
-├── package.json   # npm package published to GitHub Packages
-├── VERSION        # Release version; pushing a change triggers the release workflow
-├── CHANGELOG.md   # Release history
-├── changes/       # Unreleased changelog fragments
-├── LICENSE        # Apache-2.0
+├── POWER.md                        # Power definition (loaded by Kiro on activation)
+├── mcp.json                        # MCP server launch configuration
+├── package.json                    # npm package published to GitHub Packages
+├── steering/                       # Workflow guides
+│   ├── semantic-search-workflow.md
+│   ├── codebase-onboarding.md
+│   ├── memory-management.md
+│   ├── bedrock-embedding.md
+│   └── troubleshooting.md
+├── skills/                         # Specialized skill definitions
+│   ├── search-strategist/SKILL.md
+│   ├── content-resolver/SKILL.md
+│   ├── codebase-indexer/SKILL.md
+│   ├── memory-curator/SKILL.md
+│   ├── workspace-profiler/SKILL.md
+│   └── collection-admin/SKILL.md
+├── .kiro/hooks/                    # Workspace hooks
+│   ├── changelog-entry.json        # Auto-generate changelog on session end
+│   └── incremental-index.json      # Auto-reindex on source file save
+├── VERSION                         # Release version (triggers CI on change)
+├── CHANGELOG.md                    # Release history
+├── changes/                        # Unreleased changelog fragments
+├── LICENSE                         # Apache-2.0
 └── README.md
 ```
 
