@@ -1,6 +1,23 @@
-# Solr Compass Power for Kiro
+<div align="center">
 
-Solr-backed semantic search, codebase retrieval, and cross-session memory for [Kiro](https://kiro.dev) through a guided MCP workflow.
+<a href="https://kiro.dev"><img src="https://raw.githubusercontent.com/kirodotdev/Kiro/main/assets/kiro-logo-wordmark.png" alt="Kiro" height="52"></a>
+
+# Solr Compass
+
+**Solr-backed semantic search, codebase retrieval, and cross-session memory for [Kiro](https://kiro.dev) through a guided MCP workflow.**
+
+[![Release](https://img.shields.io/github/actions/workflow/status/stevenjmiklovic/solrcompass/release.yml?branch=main&label=release&logo=githubactions&logoColor=white)](https://github.com/stevenjmiklovic/solrcompass/actions/workflows/release.yml)
+[![Version](https://img.shields.io/github/v/release/stevenjmiklovic/solrcompass?label=version&sort=semver)](https://github.com/stevenjmiklovic/solrcompass/releases/latest)
+[![GitHub Packages](https://img.shields.io/badge/GitHub%20Packages-%40stevenjmiklovic%2Fsolrcompass-2188FF?logo=github&logoColor=white)](https://github.com/stevenjmiklovic?tab=packages)
+[![License](https://img.shields.io/github/license/stevenjmiklovic/solrcompass?label=license&color=blue)](LICENSE)
+[![Kiro Power](https://img.shields.io/badge/Kiro-power-7C3AED)](https://kiro.dev)
+
+[![Bun](https://img.shields.io/badge/runtime-Bun-000000?logo=bun&logoColor=white)](https://bun.sh)
+[![Apache Solr](https://img.shields.io/badge/Apache%20Solr-10.0-D9411E?logo=apachesolr&logoColor=white)](https://solr.apache.org)
+[![Docker](https://img.shields.io/badge/Docker-required-2496ED?logo=docker&logoColor=white)](https://www.docker.com/products/docker-desktop/)
+[![MCP](https://img.shields.io/badge/MCP-server-000000?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io)
+
+</div>
 
 ## Features
 
@@ -94,6 +111,10 @@ See the full [POWER.md](POWER.md) for complete workflow documentation, tool refe
 solrcompass/
 ├── POWER.md       # Power definition (installed by Kiro)
 ├── mcp.json       # MCP server launch configuration
+├── package.json   # npm package published to GitHub Packages
+├── VERSION        # Release version; pushing a change triggers the release workflow
+├── CHANGELOG.md   # Release history
+├── changes/       # Unreleased changelog fragments
 ├── LICENSE        # Apache-2.0
 └── README.md
 ```
