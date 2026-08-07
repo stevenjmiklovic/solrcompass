@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Incremental Codebase Index",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx|js|jsx|mjs|cjs|py|rs|go|java|kt|rb|c|cpp|h|hpp|cs|swift|md|yaml|yml|toml|json|html|css|scss|svelte|vue)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A source file was just saved. If Solr Compass is active and the saved file is inside an already-indexed codebase root, queue an incremental reindex for that root.\n\n1. Check if the MCP server is connected by calling `compass_health {}`.\n2. If Solr is not reachable or the MCP server is not connected, do nothing — report: 'Solr Compass not active; skipping incremental index.'\n3. If Solr is healthy, call `compass_status {}` to get the list of indexed codebase roots.\n4. Determine if the saved file path falls under any indexed root.\n5. If yes, call:\n   ```\n   compass_reindex_folder { \"path\": \"<matching-root>\" }\n   ```\n   This performs an incremental sync — only changed files are re-embedded.\n6. If the file is not under any indexed root, do nothing — report: 'Saved file is not in an indexed codebase root; no reindex needed.'\n\nDo NOT force-reindex. Do NOT reindex if the file is in node_modules, .git, dist, build, or other excluded directories."
+      }
+    }
+  ]
+}
