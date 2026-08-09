@@ -21,7 +21,7 @@ The default embedding provider is local and requires no cloud credentials. An op
 
 Whenever this power is activated for a task that needs Compass tools:
 
-1. The MCP configuration launches the exact package `@stevenjmiklovic/solrcompass@0.1.0` with `bunx --bun`. On first use, explain that Bun may download the package and its dependencies; subsequent launches use Bun's cache.
+1. The MCP configuration launches the exact package `@stevenjmiklovic/solrcompass@0.1.3` with `bunx --bun`. On first use, explain that Bun may download the package and its dependencies; subsequent launches use Bun's cache.
 2. Call `compass_setup` with action `check` before any search, indexing, recall, or memory operation.
 3. If Solr is reachable and all configured collections exist, continue immediately without changing the environment.
 4. If Docker is unavailable, explain that Docker Desktop is required, provide `https://www.docker.com/products/docker-desktop/`, and wait for the user to install and start it. Do not attempt an unrelated package-manager installation.
@@ -340,7 +340,7 @@ This power includes workflow guides for common operations. Load the appropriate 
 Kiro launches the exact npm package through the generated MCP configuration:
 
 ```text
-bunx --bun @stevenjmiklovic/solrcompass@0.1.0
+bunx --bun @stevenjmiklovic/solrcompass@0.1.2
 ```
 
 No source checkout, absolute server path, or package installation is required. Reconnect the server from Kiro's MCP Server view after changing its environment configuration.
@@ -353,7 +353,7 @@ No source checkout, absolute server path, or package installation is required. R
 2. Run the configured command directly:
 
    ```bash
-   bunx --bun @stevenjmiklovic/solrcompass@0.1.0
+   bunx --bun @stevenjmiklovic/solrcompass@0.1.2
    ```
 
 3. Reconnect the server from Kiro's MCP Server view and inspect its logs.

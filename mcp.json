@@ -4,7 +4,7 @@
       "command": "bunx",
       "args": [
         "--bun",
-        "@stevenjmiklovic/solrcompass@0.1.0"
+        "@stevenjmiklovic/solrcompass@0.1.3"
       ],
       "env": {
         "SOUK_COMPASS_SOLR_URL": "http://localhost:8983",
