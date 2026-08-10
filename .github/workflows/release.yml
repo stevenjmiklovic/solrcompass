@@ -64,7 +64,7 @@ jobs:
         if: steps.check_tag.outputs.exists == 'false'
         uses: actions/checkout@v4
         with:
-          repository: jhu-sheridan-libraries/context-bazaar
+          repository: thinkingsage/context-bazaar
           path: context-bazaar
 
       - name: Setup Bun
