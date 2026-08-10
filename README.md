@@ -55,7 +55,7 @@ Then in Kiro: **Powers** panel → **Add power from Local Path** → select the 
 - [Bun](https://bun.sh) 1.0 or later on `PATH`
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) for the bundled local SolrCloud environment
 
-No additional installation steps are needed. Kiro launches the version-pinned npm package `@stevenjmiklovic/solrcompass@0.1.3` through `bunx --bun` automatically.
+No additional installation steps are needed. Kiro launches the version-pinned npm package `@stevenjmiklovic/solrcompass@0.2.0` through `bunx --bun` automatically.
 
 ## Usage
 
