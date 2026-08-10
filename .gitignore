@@ -11,3 +11,6 @@ bridge/
 solr/
 docker-compose.yml
 node_modules/
+
+# Kiro MCP Manager - Sensitive configuration files
+.kiro/settings/
