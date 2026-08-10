@@ -42,24 +42,6 @@ jobs:
           ' CHANGELOG.md > release-notes.md
           cat release-notes.md
 
-      - name: Create tag
-        if: steps.check_tag.outputs.exists == 'false'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "v${{ steps.version.outputs.version }}" -m "Release v${{ steps.version.outputs.version }}"
-          git push origin "v${{ steps.version.outputs.version }}"
-
-      - name: Create GitHub Release
-        if: steps.check_tag.outputs.exists == 'false'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: v${{ steps.version.outputs.version }}
-          body_path: release-notes.md
-          draft: false
-          prerelease: ${{ contains(steps.version.outputs.version, '-') }}
-
       - name: Checkout context-bazaar source
         if: steps.check_tag.outputs.exists == 'false'
         uses: actions/checkout@v4
@@ -76,8 +58,11 @@ jobs:
       - name: Build MCP server bridge
         if: steps.check_tag.outputs.exists == 'false'
         run: |
-          cd context-bazaar/kanon/mcp-servers/souk-compass
-          bun install --frozen-lockfile
+          # Install parent kanon deps (catalog-reader.ts imports ../../src/schemas.ts which needs zod)
+          cd context-bazaar/kanon
+          bun install --frozen-lockfile || bun install
+          cd mcp-servers/souk-compass
+          bun install --frozen-lockfile || bun install
           bun run build
 
       - name: Assemble package artifacts
@@ -112,3 +97,21 @@ jobs:
         run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create tag
+        if: steps.check_tag.outputs.exists == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${{ steps.version.outputs.version }}" -m "Release v${{ steps.version.outputs.version }}"
+          git push origin "v${{ steps.version.outputs.version }}"
+
+      - name: Create GitHub Release
+        if: steps.check_tag.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: v${{ steps.version.outputs.version }}
+          body_path: release-notes.md
+          draft: false
+          prerelease: ${{ contains(steps.version.outputs.version, '-') }}
